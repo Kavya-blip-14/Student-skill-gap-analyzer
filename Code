@@ -1,0 +1,406 @@
+
+import streamlit as st
+import pandas as pd
+import matplotlib.pyplot as plt
+# PAGE CONFIGURATION
+st.set_page_config(
+    page_title="AI/ML Skill Gap Analyzer",
+    page_icon="🎓",
+    layout="wide"
+)
+
+# SKILL DATABASE
+
+ROLE_SKILLS = {
+    "AI/ML Engineer": {
+        "Python": 10,
+        "NumPy": 8,
+        "Pandas": 8,
+        "Scikit-learn": 10,
+        "Machine Learning": 10,
+        "Deep Learning": 10,
+        "PyTorch": 8,
+        "SQL": 7,
+        "Git": 6,
+        "Docker": 7,
+        "FastAPI": 6,
+        "Statistics": 8
+    },
+
+    "Data Scientist": {
+        "Python": 10,
+        "NumPy": 8,
+        "Pandas": 10,
+        "Scikit-learn": 10,
+        "Machine Learning": 10,
+        "Statistics": 10,
+        "SQL": 9,
+        "Data Visualization": 8,
+        "Git": 5,
+        "Deep Learning": 5
+    },
+
+    "Data Analyst": {
+        "Python": 8,
+        "SQL": 10,
+        "Excel": 9,
+        "Pandas": 8,
+        "Statistics": 8,
+        "Data Visualization": 10,
+        "Power BI": 8,
+        "Git": 4
+    },
+
+    "Python Developer": {
+        "Python": 10,
+        "OOP": 9,
+        "Git": 7,
+        "SQL": 8,
+        "APIs": 8,
+        "FastAPI": 8,
+        "Django": 7,
+        "Testing": 7,
+        "Docker": 6
+    }
+}
+
+# LEARNING RECOMMENDATIONS
+
+
+LEARNING_PATH = {
+    "Python": "Master functions, OOP, modules and advanced Python.",
+    "NumPy": "Learn arrays, vectorization and numerical operations.",
+    "Pandas": "Practice data cleaning, filtering, grouping and analysis.",
+    "Scikit-learn": "Learn preprocessing, model training and evaluation.",
+    "Machine Learning": "Study regression, classification, clustering and evaluation.",
+    "Deep Learning": "Learn neural networks, CNNs and model training.",
+    "PyTorch": "Build neural networks and train deep learning models.",
+    "SQL": "Practice SELECT, JOIN, GROUP BY and subqueries.",
+    "Git": "Learn branching, commits, merging and GitHub workflows.",
+    "Docker": "Learn containers, images and Dockerfiles.",
+    "FastAPI": "Build REST APIs using Python.",
+    "Statistics": "Study probability, distributions and hypothesis testing.",
+    "Data Visualization": "Learn charts, dashboards and storytelling.",
+    "Power BI": "Build interactive business intelligence dashboards.",
+    "Excel": "Learn formulas, pivot tables and data analysis.",
+    "OOP": "Master classes, inheritance, abstraction and polymorphism.",
+    "APIs": "Learn REST APIs, HTTP methods and JSON.",
+    "Django": "Build full web applications using Python.",
+    "Testing": "Learn unit testing and test-driven development."
+}
+
+
+# HEADER
+
+st.title("🎓 AI/ML Student Skill Gap Analyzer")
+
+st.write(
+    "Analyze your current skills against the requirements "
+    "of your target technology career."
+)
+
+st.divider()
+
+# SIDEBAR
+
+
+st.sidebar.header("⚙️ Configuration")
+
+name = st.sidebar.text_input(
+    "Your name",
+    placeholder="Enter your name"
+)
+
+target_role = st.sidebar.selectbox(
+    "Select your target role",
+    list(ROLE_SKILLS.keys())
+)
+
+st.sidebar.info(
+    "💡 Select the skills you already know. "
+    "The application will identify your skill gaps."
+)
+
+# SKILL SELECTION
+
+
+role_data = ROLE_SKILLS[target_role]
+
+st.subheader("🧑‍💻 Select Your Current Skills")
+
+selected_skills = st.multiselect(
+    "Skills you currently have:",
+    options=list(role_data.keys()),
+    help="Select everything you already know."
+)
+
+# ANALYSIS BUTTON
+
+
+analyze = st.button(
+    "🔍 Analyze My Skill Gap",
+    use_container_width=True
+)
+
+if analyze:
+
+    if not selected_skills:
+        st.warning("Please select at least one skill.")
+        st.stop()
+
+    
+ # CALCULATE SCORE
+    
+
+    total_weight = sum(role_data.values())
+
+    current_weight = sum(
+        role_data[skill]
+        for skill in selected_skills
+    )
+
+    percentage = round(
+        (current_weight / total_weight) * 100,
+        1
+    )
+
+
+# FIND MISSING SKILLS
+    
+
+    missing_skills = [
+        skill
+        for skill in role_data
+        if skill not in selected_skills
+    ]
+
+ 
+# FIND NEXT SKILL
+    
+
+    if missing_skills:
+        next_skill = max(
+            missing_skills,
+            key=lambda skill: role_data[skill]
+        )
+    else:
+        next_skill = "None — excellent!"
+
+
+# RESULT HEADER
+    
+
+    st.divider()
+
+    if name:
+        st.header(f"👋 Hello, {name}!")
+
+    st.subheader(
+        f"Target Role: {target_role}"
+    )
+
+
+# METRICS
+    
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric(
+            "Skill Match",
+            f"{percentage}%"
+        )
+
+    with col2:
+        st.metric(
+            "Skills Have",
+            len(selected_skills)
+        )
+
+    with col3:
+        st.metric(
+            "Skills Missing",
+            len(missing_skills)
+        )
+
+
+# PROGRESS BAR
+    
+
+    st.subheader("📊 Career Readiness")
+
+    st.progress(
+        min(int(percentage), 100)
+    )
+
+    if percentage >= 80:
+        st.success(
+            "🔥 Excellent! You are close to being job-ready."
+        )
+
+    elif percentage >= 60:
+        st.info(
+            "🚀 Good progress! Focus on your missing core skills."
+        )
+
+    elif percentage >= 40:
+        st.warning(
+            "📚 You have a good foundation, but more skills are needed."
+        )
+
+    else:
+        st.error(
+            "🌱 You're at the beginning of your journey. Keep learning!"
+        )
+
+
+# SKILLS YOU HAVE
+    
+
+    st.subheader("✅ Skills You Already Have")
+
+    for skill in selected_skills:
+        st.write(f"✓ {skill}")
+
+
+# MISSING SKILLS
+    
+
+    st.subheader("❌ Your Skill Gaps")
+
+    if missing_skills:
+
+        for skill in missing_skills:
+            st.write(
+                f"• **{skill}** "
+                f"(importance: {role_data[skill]}/10)"
+            )
+
+    else:
+        st.success(
+            "🎉 You have all the listed skills!"
+        )
+
+
+# NEXT SKILL
+    
+
+    st.subheader("🎯 Recommended Next Skill")
+
+    if missing_skills:
+
+        st.success(
+            f"### {next_skill}"
+        )
+
+        st.write(
+            LEARNING_PATH.get(
+                next_skill,
+                "Practice this skill through projects."
+            )
+        )
+
+# SKILL COMPARISON DATA
+    
+
+    chart_data = pd.DataFrame({
+        "Skill": list(role_data.keys()),
+        "Importance": list(role_data.values()),
+        "Have": [
+            role_data[skill]
+            if skill in selected_skills
+            else 0
+            for skill in role_data
+        ]
+    })
+
+
+# CHART
+    
+
+    st.subheader("📈 Skill Comparison")
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+
+    x = range(len(chart_data))
+
+    ax.bar(
+        x,
+        chart_data["Importance"],
+        label="Required"
+    )
+
+    ax.bar(
+        x,
+        chart_data["Have"],
+        label="Your Level"
+    )
+
+    ax.set_xticks(list(x))
+    ax.set_xticklabels(
+        chart_data["Skill"],
+        rotation=45,
+        ha="right"
+    )
+
+    ax.set_ylabel("Importance")
+    ax.set_title(
+        f"{target_role} — Skill Analysis"
+    )
+
+    ax.legend()
+
+    plt.tight_layout()
+
+    st.pyplot(fig)
+
+
+# LEARNING PLAN
+    
+
+    st.subheader("📚 Suggested Learning Order")
+
+    sorted_missing = sorted(
+        missing_skills,
+        key=lambda skill: role_data[skill],
+        reverse=True
+    )
+
+    for index, skill in enumerate(
+        sorted_missing[:5],
+        start=1
+    ):
+
+        st.write(
+            f"**{index}. {skill}** — "
+            f"{LEARNING_PATH.get(skill, 'Practice with projects.')}"
+        )
+
+    
+
+    st.divider()
+
+    st.subheader("💡 Your Next Step")
+
+    if percentage >= 80:
+        st.write(
+            "Start building real-world projects and apply "
+            "for internships or entry-level positions."
+        )
+
+    elif percentage >= 60:
+        st.write(
+            "Strengthen your missing skills and build "
+            "2–3 portfolio projects."
+        )
+
+    else:
+        st.write(
+            "Focus on the highest-priority missing skills "
+            "before moving to advanced topics."
+        )
+
+
+    st.caption(
+        "AI/ML Student Skill Gap Analyzer • Built with Python + Streamlit"
+    )
